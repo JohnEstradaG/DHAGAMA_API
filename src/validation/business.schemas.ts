@@ -84,10 +84,19 @@ export const operatorBody = z.object({
 });
 export const operatorList = z.object(baseList);
 
+const currentYearPlusOne = new Date().getFullYear() + 1;
+const optionalYear = z.preprocess(
+    (v) => (v === '' || v === null || v === undefined ? null : v),
+    z.coerce.number().int('El año no es válido').min(1980, 'El año no es válido').max(currentYearPlusOne, 'El año no es válido').nullable(),
+).optional().transform((v) => v ?? null);
+
 export const unitBody = z.object({
     plates: z.string({ error: 'Las placas son obligatorias' }).trim().toUpperCase().min(1, 'Las placas son obligatorias').max(20, 'Las placas son demasiado largas'),
     brand: optionalText(100),
+    model: optionalText(50),
     loadCapacity: optionalText(50),
+    color: optionalText(50),
+    year: optionalYear,
     description: optionalText(255),
     idUnitType: idValue,
     idOwner: idValue,

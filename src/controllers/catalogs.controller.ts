@@ -154,7 +154,7 @@ export const unitsController = catalogController({
     procedures: { list: 'stp_GC_units', detail: 'stp_PC_unit', create: 'stp_C_unit', update: 'stp_U_unit', status: 'stp_U_unit_status' },
     bodySchema: unitBody, listSchema: unitList,
     listParams: (q, search) => [search, q.status, q.idOwner],
-    bodyParams: (b) => [b.plates, b.brand, b.loadCapacity, b.description, b.idUnitType, b.idOwner],
+    bodyParams: (b) => [b.plates, b.brand, b.model, b.loadCapacity, b.color, b.year, b.description, b.idUnitType, b.idOwner],
 });
 
 export const ratesController = catalogController({

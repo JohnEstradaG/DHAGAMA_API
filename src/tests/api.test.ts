@@ -149,10 +149,17 @@ describe('API de Dhagama', () => {
         ids.load = data((await adminClient.post('/destinations', { shortName: 'Carga Sur', type: 'load' }))).id;
         ids.owner = data((await adminClient.post('/owners', { name: 'Propietario A', commission: 10, type: 'third' }))).id;
         ids.operator = data((await adminClient.post('/operators', { name: 'Juan', lastName: 'Pérez', email: 'JUAN@example.com' }))).id;
-        const unit = await adminClient.post('/units', { plates: 'aaa-111', idUnitType: 1, idOwner: ids.owner });
+        const unit = await adminClient.post('/units', {
+            plates: 'aaa-111', idUnitType: 1, idOwner: ids.owner,
+            brand: 'Kenworth', model: 'T800', color: 'Blanco', year: 2020,
+        });
         assert.equal(unit.status, 201);
         assert.equal(data(unit).plates, 'AAA-111', 'las placas se guardan en mayúsculas');
+        assert.deepEqual([data(unit).model, data(unit).color, data(unit).year], ['T800', 'Blanco', 2020], 'guarda modelo, color y año para informar al cliente');
         ids.unit = data(unit).id;
+        assert.equal((await adminClient.post('/units', { plates: 'CCC-999', idUnitType: 4, idOwner: ids.owner })).status, 201, 'tipo Camioneta 3.5');
+        assert.equal((await adminClient.post('/units', { plates: 'DDD-888', idUnitType: 5, idOwner: ids.owner })).status, 201, 'tipo Camioneta 1.5');
+        assert.equal((await adminClient.post('/units', { plates: 'EEE-777', idUnitType: 1, idOwner: ids.owner, year: 1900 })).status, 400, 'año fuera de rango');
         const rate = await adminClient.post('/rates', {
             name: 'Norte Trailer', idClient: ids.client, idDeliveryDestination: ids.delivery, idUnitType: 1, amount: 10000, driverPayment: 1200,
         });
